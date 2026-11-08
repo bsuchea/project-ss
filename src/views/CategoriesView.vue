@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 
 const categories = ref([
   { id: 1, name: 'Groceries', description: 'Food and household supplies', status: 'Active' },
@@ -17,6 +17,8 @@ const form = reactive({
 const editingId = ref(null)
 const searchQuery = ref('')
 const formError = ref('')
+const currentPage = ref(1)
+const pageSize = ref(5)
 
 const filteredCategories = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
@@ -27,6 +29,31 @@ const filteredCategories = computed(() => {
       .toLowerCase()
       .includes(query),
   )
+})
+
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(filteredCategories.value.length / pageSize.value)),
+)
+
+const paginatedCategories = computed(() => {
+  const startIndex = (currentPage.value - 1) * pageSize.value
+  return filteredCategories.value.slice(startIndex, startIndex + pageSize.value)
+})
+
+function goToPage(page) {
+  currentPage.value = Math.min(Math.max(page, 1), totalPages.value)
+}
+
+watch(searchQuery, () => {
+  currentPage.value = 1
+})
+
+watch(pageSize, () => {
+  currentPage.value = 1
+})
+
+watch(totalPages, (pageCount) => {
+  if (currentPage.value > pageCount) currentPage.value = pageCount
 })
 
 function resetForm() {
@@ -180,7 +207,7 @@ function deleteCategory(category) {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              <tr v-for="category in filteredCategories" :key="category.id" class="text-slate-600">
+              <tr v-for="category in paginatedCategories" :key="category.id" class="text-slate-600">
                 <td class="px-5 py-4 font-medium text-slate-800">{{ category.name }}</td>
                 <td class="px-5 py-4">{{ category.description || 'No description' }}</td>
                 <td class="px-5 py-4">
@@ -221,6 +248,46 @@ function deleteCategory(category) {
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-2 text-sm text-slate-500">
+            <span>Rows per page:</span>
+            <select
+              v-model.number="pageSize"
+              class="rounded-md border border-slate-300 px-2 py-1 text-slate-700 outline-none focus:border-cyan-500"
+            >
+              <option :value="5">5</option>
+              <option :value="10">10</option>
+              <option :value="20">20</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 sm:justify-end">
+            <span class="text-sm text-slate-500">
+              {{ filteredCategories.length
+                ? `${(currentPage - 1) * pageSize + 1}-${Math.min(currentPage * pageSize, filteredCategories.length)} of ${filteredCategories.length}`
+                : '0 of 0' }}
+            </span>
+            <div class="flex gap-1">
+              <button
+                type="button"
+                :disabled="currentPage === 1"
+                class="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                @click="goToPage(currentPage - 1)"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                :disabled="currentPage === totalPages"
+                class="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                @click="goToPage(currentPage + 1)"
+              >
+                Next
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     </div>
