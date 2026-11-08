@@ -17,7 +17,7 @@ const router = createRouter({
     {
       path: '/categories',
       name: 'categories',
-      component: () => import('../views/AboutView.vue'),
+      component: () => import('../views/CategoriesView.vue'),
     },
     {
       path: '/reports',
