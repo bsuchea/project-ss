@@ -200,6 +200,7 @@ function deleteCategory(category) {
           <table class="w-full text-left text-sm">
             <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
+                <th class="px-5 py-3 font-medium">No.</th>
                 <th class="px-5 py-3 font-medium">Name</th>
                 <th class="px-5 py-3 font-medium">Description</th>
                 <th class="px-5 py-3 font-medium">Status</th>
@@ -207,7 +208,14 @@ function deleteCategory(category) {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              <tr v-for="category in paginatedCategories" :key="category.id" class="text-slate-600">
+              <tr
+                v-for="(category, index) in paginatedCategories"
+                :key="category.id"
+                class="text-slate-600"
+              >
+                <td class="px-5 py-4 text-slate-500">
+                  {{ (currentPage - 1) * pageSize + index + 1 }}
+                </td>
                 <td class="px-5 py-4 font-medium text-slate-800">{{ category.name }}</td>
                 <td class="px-5 py-4">{{ category.description || 'No description' }}</td>
                 <td class="px-5 py-4">
@@ -226,23 +234,29 @@ function deleteCategory(category) {
                   <div class="flex justify-end gap-2">
                     <button
                       type="button"
-                      class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                      class="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
                       @click="editCategory(category)"
                     >
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16.862 4.487 1.651-1.651a1.875 1.875 0 0 1 2.651 2.651l-9.38 9.38a4 4 0 0 1-1.712.962l-3.31.946.946-3.31a4 4 0 0 1 .962-1.712l8.192-8.192M19.5 12.75V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h6.25" />
+                      </svg>
                       Edit
                     </button>
                     <button
                       type="button"
-                      class="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                      class="inline-flex items-center gap-1.5 rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
                       @click="deleteCategory(category)"
                     >
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6" />
+                      </svg>
                       Delete
                     </button>
                   </div>
                 </td>
               </tr>
               <tr v-if="!filteredCategories.length">
-                <td colspan="4" class="px-5 py-10 text-center text-slate-400">
+                <td colspan="5" class="px-5 py-10 text-center text-slate-400">
                   No categories found.
                 </td>
               </tr>
