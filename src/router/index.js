@@ -25,6 +25,16 @@ const router = createRouter({
       component: () => import('../views/ProductsView.vue'),
     },
     {
+      path: '/products/new',
+      name: 'products-create',
+      component: () => import('../views/ProductFormView.vue'),
+    },
+    {
+      path: '/products/:id/edit',
+      name: 'products-edit',
+      component: () => import('../views/ProductFormView.vue'),
+    },
+    {
       path: '/reports',
       name: 'reports',
       component: () => import('../views/AboutView.vue'),
